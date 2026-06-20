@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Registration Form Validator</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        input { width: 100%; padding: 8px; margin: 4px 0 2px 0; border: 2px solid #ccc; border-radius: 4px; }
+        input.valid { border-color: green; }
+        input.invalid { border-color: red; }
+        .feedback { font-size: 13px; min-height: 18px; margin-bottom: 10px; }
+        .valid { color: green; }
+        .invalid { color: red; }
+        .rules { font-size: 12px; color: gray; }
+        button { padding: 8px 20px; cursor: pointer; margin-top: 8px; }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+    <h1>Registration Form Validator</h1>
+
+    <form onsubmit="event.preventDefault(); document.getElementById('msg').textContent='Registration successful!'">
+        <label><strong>Username</strong></label>
+        <p class="rules">Alphanumeric, 5-15 characters</p>
+        <input type="text" id="username" placeholder="e.g. johndoe123">
+        <p class="feedback" id="usernameFb"></p>
+
+        <label><strong>Password</strong></label>
+        <p class="rules">Min 8 chars, 1 uppercase, 1 digit, 1 special character</p>
+        <input type="password" id="password" placeholder="Enter password">
+        <p class="feedback" id="passwordFb"></p>
+
+        <label><strong>Nigerian Phone Number</strong></label>
+        <p class="rules">+234 followed by 10 digits</p>
+        <input type="text" id="phone" placeholder="+2348012345678">
+        <p class="feedback" id="phoneFb"></p>
+
+        <button type="submit" id="submitBtn" disabled>Register</button>
+        <p id="msg" style="font-weight:bold; color:green;"></p>
+    </form>
+
+    <script>
+        var usernameRegex = /^[a-zA-Z0-9]{5,15}$/;
+        var passwordRegex = /^(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).{8,}$/;
+        var phoneRegex = /^\+234\d{10}$/;
+
+        var valid = { username: false, password: false, phone: false };
+
+        function check(id, regex, fbId, goodMsg, badMsg) {
+            var input = document.getElementById(id);
+            var fb = document.getElementById(fbId);
+            var val = input.value;
+            if (val === "") {
+                input.className = "";
+                fb.textContent = "";
+                fb.className = "feedback";
+                valid[id] = false;
+            } else if (regex.test(val)) {
+                input.className = "valid";
+                fb.textContent = goodMsg;
+                fb.className = "feedback valid";
+                valid[id] = true;
+            } else {
+                input.className = "invalid";
+                fb.textContent = badMsg;
+                fb.className = "feedback invalid";
+                valid[id] = false;
+            }
+            document.getElementById("submitBtn").disabled = !(valid.username && valid.password && valid.phone);
+        }
+
+        document.getElementById("username").addEventListener("input", function() {
+            check("username", usernameRegex, "usernameFb", "Valid username", "Must be 5-15 alphanumeric characters");
+        });
+
+        document.getElementById("password").addEventListener("input", function() {
+            check("password", passwordRegex, "passwordFb", "Strong password", "Min 8 chars, need uppercase, digit, special char");
+        });
+
+        document.getElementById("phone").addEventListener("input", function() {
+            check("phone", phoneRegex, "phoneFb", "Valid phone number", "Must be +234 followed by 10 digits");
+        });
+    </script>
+</body>
+</html>

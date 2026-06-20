@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Library Management System</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        input { padding: 6px; margin: 4px 0; width: 100%; }
+        button { padding: 6px 14px; margin: 4px 2px; cursor: pointer; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+        th { background: #eee; }
+        .available { color: green; }
+        .unavailable { color: red; }
+        #message { margin-top: 8px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>Library Management System</h1>
+
+    <h3>Add a Book</h3>
+    <input type="text" id="title" placeholder="Title">
+    <input type="text" id="author" placeholder="Author">
+    <input type="number" id="year" placeholder="Year">
+    <br>
+    <button onclick="handleAddBook()">Add Book</button>
+
+    <h3>Borrow / Return a Book</h3>
+    <input type="text" id="actionTitle" placeholder="Enter book title">
+    <br>
+    <button onclick="handleBorrow()">Borrow</button>
+    <button onclick="handleReturn()">Return</button>
+    <p id="message"></p>
+
+    <h3>All Books</h3>
+    <table>
+        <thead>
+            <tr><th>Title</th><th>Author</th><th>Year</th><th>Status</th></tr>
+        </thead>
+        <tbody id="bookList"></tbody>
+    </table>
+
+    <script>
+        class Book {
+            constructor(title, author, year) {
+                this.title = title;
+                this.author = author;
+                this.year = year;
+                this.available = true;
+            }
+        }
+
+        class Library {
+            constructor() {
+                this.books = [];
+            }
+
+            addBook(book) {
+                this.books.push(book);
+            }
+
+            borrowBook(title) {
+                var book = this.books.find(b => b.title.toLowerCase() === title.toLowerCase());
+                if (!book) return "Book not found.";
+                if (!book.available) return "Book is already borrowed.";
+                book.available = false;
+                return "You borrowed \"" + book.title + "\".";
+            }
+
+            returnBook(title) {
+                var book = this.books.find(b => b.title.toLowerCase() === title.toLowerCase());
+                if (!book) return "Book not found.";
+                if (book.available) return "Book was not borrowed.";
+                book.available = true;
+                return "You returned \"" + book.title + "\".";
+            }
+
+            listAvailableBooks() {
+                return this.books.filter(b => b.available);
+            }
+        }
+
+        var library = new Library();
+        library.addBook(new Book("Things Fall Apart", "Chinua Achebe", 1958));
+        library.addBook(new Book("Half of a Yellow Sun", "Chimamanda Adichie", 2006));
+        library.addBook(new Book("Purple Hibiscus", "Chimamanda Adichie", 2003));
+        library.addBook(new Book("The Famished Road", "Ben Okri", 1991));
+
+        function renderBooks() {
+            var tbody = document.getElementById("bookList");
+            tbody.innerHTML = "";
+            for (var i = 0; i < library.books.length; i++) {
+                var book = library.books[i];
+                var tr = document.createElement("tr");
+                tr.innerHTML = "<td>" + book.title + "</td><td>" + book.author + "</td><td>" + book.year + "</td><td class='" + (book.available ? "available" : "unavailable") + "'>" + (book.available ? "Available" : "Borrowed") + "</td>";
+                tbody.appendChild(tr);
+            }
+        }
+
+        function handleAddBook() {
+            var title = document.getElementById("title").value.trim();
+            var author = document.getElementById("author").value.trim();
+            var year = document.getElementById("year").value.trim();
+            if (!title || !author || !year) { alert("Fill all fields."); return; }
+            library.addBook(new Book(title, author, Number(year)));
+            document.getElementById("title").value = "";
+            document.getElementById("author").value = "";
+            document.getElementById("year").value = "";
+            renderBooks();
+        }
+
+        function handleBorrow() {
+            var title = document.getElementById("actionTitle").value.trim();
+            if (!title) { alert("Enter a title."); return; }
+            document.getElementById("message").textContent = library.borrowBook(title);
+            renderBooks();
+        }
+
+        function handleReturn() {
+            var title = document.getElementById("actionTitle").value.trim();
+            if (!title) { alert("Enter a title."); return; }
+            document.getElementById("message").textContent = library.returnBook(title);
+            renderBooks();
+        }
+
+        renderBooks();
+    </script>
+</body>
+</html>

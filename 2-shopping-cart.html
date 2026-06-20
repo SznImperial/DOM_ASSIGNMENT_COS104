@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dynamic Shopping Cart</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .products { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+        .product { border: 1px solid #ccc; padding: 14px; border-radius: 6px; text-align: center; width: 160px; }
+        .product button { padding: 6px 12px; cursor: pointer; margin-top: 6px; }
+        .cart-item { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #eee; }
+        .cart-item button { color: red; cursor: pointer; border: none; background: none; }
+        #total { font-size: 18px; font-weight: bold; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <h1>Shopping Cart</h1>
+    <h3>Products</h3>
+    <div class="products" id="productList"></div>
+    <h3>Cart</h3>
+    <div id="cartItems"><p>Cart is empty.</p></div>
+    <p id="total">Total: ₦0</p>
+
+    <script>
+        var products = [
+            { id: 1, name: "Wireless Headphones", price: 15000 },
+            { id: 2, name: "USB-C Charger", price: 4500 },
+            { id: 3, name: "Laptop Stand", price: 12000 },
+            { id: 4, name: "Mechanical Keyboard", price: 25000 },
+            { id: 5, name: "Webcam HD", price: 9500 }
+        ];
+
+        var cart = [];
+
+        function renderProducts() {
+            var div = document.getElementById("productList");
+            div.innerHTML = "";
+            for (var i = 0; i < products.length; i++) {
+                var p = products[i];
+                var card = document.createElement("div");
+                card.className = "product";
+                card.innerHTML = "<h4>" + p.name + "</h4><p>₦" + p.price.toLocaleString() + "</p><button onclick='addToCart(" + p.id + ")'>Add to Cart</button>";
+                div.appendChild(card);
+            }
+        }
+
+        function addToCart(id) {
+            var p = products.find(function(item) { return item.id === id; });
+            cart.push({ name: p.name, price: p.price });
+            renderCart();
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            renderCart();
+        }
+
+        function renderCart() {
+            var div = document.getElementById("cartItems");
+            if (cart.length === 0) {
+                div.innerHTML = "<p>Cart is empty.</p>";
+                document.getElementById("total").textContent = "Total: ₦0";
+                return;
+            }
+            div.innerHTML = "";
+            var total = 0;
+            for (var i = 0; i < cart.length; i++) {
+                total += cart[i].price;
+                var row = document.createElement("div");
+                row.className = "cart-item";
+                row.innerHTML = "<span>" + cart[i].name + " — ₦" + cart[i].price.toLocaleString() + "</span><button onclick='removeFromCart(" + i + ")'>Remove</button>";
+                div.appendChild(row);
+            }
+            document.getElementById("total").textContent = "Total: ₦" + total.toLocaleString();
+        }
+
+        renderProducts();
+    </script>
+</body>
+</html>

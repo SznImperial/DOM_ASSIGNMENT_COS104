@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>JSON Parsing &amp; Results Table</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; margin-bottom: 24px; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+        th { background: #eee; }
+        .pass { color: green; font-weight: bold; }
+        .fail { color: red; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>JSON Parsing &amp; Results Table</h1>
+    <p>Pass mark: 50</p>
+    <div id="output"></div>
+
+    <script>
+        var schoolData = '{"classes":[{"className":"CSC Year 1 - Group A","students":[{"name":"Adewale Ogunleye","CSC101":62,"CSC102":74,"CSC103":55},{"name":"Blessing Nwankwo","CSC101":48,"CSC102":39,"CSC103":52},{"name":"Chinedu Okafor","CSC101":81,"CSC102":90,"CSC103":78},{"name":"Damilola Balogun","CSC101":35,"CSC102":42,"CSC103":47},{"name":"Emeka Eze","CSC101":55,"CSC102":60,"CSC103":58}]},{"className":"CSC Year 1 - Group B","students":[{"name":"Fatima Abdullahi","CSC101":70,"CSC102":65,"CSC103":72},{"name":"Grace Adesanya","CSC101":44,"CSC102":50,"CSC103":46},{"name":"Hassan Musa","CSC101":88,"CSC102":92,"CSC103":85},{"name":"Ifeoma Uche","CSC101":53,"CSC102":41,"CSC103":49},{"name":"John Akinwale","CSC101":60,"CSC102":58,"CSC103":62}]}]}';
+
+        var data = JSON.parse(schoolData);
+        var output = document.getElementById("output");
+
+        for (var i = 0; i < data.classes.length; i++) {
+            var cls = data.classes[i];
+            var html = "<h3>" + cls.className + "</h3>";
+            html += "<table><thead><tr><th>Name</th><th>Average</th><th>Status</th></tr></thead><tbody>";
+
+            for (var j = 0; j < cls.students.length; j++) {
+                var s = cls.students[j];
+                var avg = (s.CSC101 + s.CSC102 + s.CSC103) / 3;
+                var passed = avg >= 50;
+                html += "<tr><td>" + s.name + "</td><td>" + avg.toFixed(2) + "</td><td class='" + (passed ? "pass" : "fail") + "'>" + (passed ? "Pass" : "Fail") + "</td></tr>";
+            }
+
+            html += "</tbody></table>";
+            output.innerHTML += html;
+        }
+    </script>
+</body>
+</html>

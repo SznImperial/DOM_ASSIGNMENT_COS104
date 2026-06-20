@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Multiple Choice Quiz</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; transition: background 0.3s; }
+        .option { display: block; padding: 10px; margin: 6px 0; border: 1px solid #ccc; border-radius: 4px; cursor: pointer; background: #f9f9f9; }
+        .option:hover { background: #eee; }
+        button { padding: 8px 20px; cursor: pointer; margin-top: 14px; }
+        #result { font-size: 20px; font-weight: bold; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <h1>Multiple Choice Quiz</h1>
+    <div id="quizBox"></div>
+
+    <script>
+        var questions = [
+            { question: "What does DOM stand for?", options: ["Document Object Model", "Data Object Management", "Digital Ordinance Map", "Document Oriented Middleware"], answer: 0 },
+            { question: "Which method selects an element by its ID?", options: ["document.querySelector()", "document.getElementByClass()", "document.getElementById()", "document.findElement()"], answer: 2 },
+            { question: "What is the output of typeof null?", options: ['"null"', '"undefined"', '"object"', '"boolean"'], answer: 2 },
+            { question: "Which keyword declares a block-scoped variable?", options: ["var", "let", "const", "Both let and const"], answer: 3 }
+        ];
+
+        var currentIndex = 0;
+        var score = 0;
+
+        function showQuestion() {
+            var q = questions[currentIndex];
+            var html = "<h3>Question " + (currentIndex + 1) + " of " + questions.length + "</h3>";
+            html += "<p><strong>" + q.question + "</strong></p>";
+            for (var i = 0; i < q.options.length; i++) {
+                html += "<div class='option' onclick='selectAnswer(" + i + ")'>" + q.options[i] + "</div>";
+            }
+            document.getElementById("quizBox").innerHTML = html;
+            document.body.style.background = "white";
+        }
+
+        function selectAnswer(selected) {
+            if (selected === questions[currentIndex].answer) {
+                score++;
+                document.body.style.background = "lightgreen";
+            } else {
+                document.body.style.background = "lightcoral";
+            }
+            currentIndex++;
+            setTimeout(function() {
+                if (currentIndex < questions.length) {
+                    showQuestion();
+                } else {
+                    showResult();
+                }
+            }, 800);
+        }
+
+        function showResult() {
+            document.body.style.background = "white";
+            var percentage = Math.round((score / questions.length) * 100);
+            var remark;
+            if (percentage >= 80) remark = "Excellent!";
+            else if (percentage >= 60) remark = "Good job!";
+            else if (percentage >= 50) remark = "Not bad, keep practising.";
+            else remark = "You need more study.";
+            document.getElementById("quizBox").innerHTML = "<h2>Quiz Complete!</h2><p id='result'>" + score + " / " + questions.length + " (" + percentage + "%)</p><p><strong>" + remark + "</strong></p><button onclick='restartQuiz()'>Try Again</button>";
+        }
+
+        function restartQuiz() {
+            currentIndex = 0;
+            score = 0;
+            showQuestion();
+        }
+
+        showQuestion();
+    </script>
+</body>
+</html>
